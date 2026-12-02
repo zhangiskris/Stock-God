@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>韭菜養成所｜股票模擬器</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#14171c;--sub:#6b7380;--line:#e3e6ea;--up:#e0343c;--dn:#1e9e63;--ac:#1f6feb;--tiny:#9aa1ab;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1013;--card:#181b20;--tx:#eef0f3;--sub:#8b93a0;--line:#262a31;--up:#ff5a5f;--dn:#35c27e;--ac:#5b9bff;--tiny:#6d7480}}
+:root[data-theme="dark"]{--bg:#0e1013;--card:#181b20;--tx:#eef0f3;--sub:#8b93a0;--line:#262a31;--up:#ff5a5f;--dn:#35c27e;--ac:#5b9bff;--tiny:#6d7480}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px}
+body{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:150px}
+.up{color:var(--up)}.dn{color:var(--dn)}.fl{color:var(--sub)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:14px 16px 10px;z-index:5;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.nw{font-size:30px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meta{color:var(--sub);font-size:13px;margin-top:2px}
+.news{margin:12px 16px 4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5}
+.news b{font-size:12px;color:var(--sub);font-weight:500}
+.news div{margin-top:6px}
+.tabs{display:flex;gap:6px;padding:10px 16px 4px}
+.tab{border:0;background:transparent;color:var(--sub);font:inherit;font-size:14px;padding:6px 12px;border-radius:99px}
+.tab.on{background:var(--tx);color:var(--bg)}
+.item{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--card);cursor:pointer}
+.item:active{opacity:.6}
+.nm{font-weight:600}.cd{font-size:12px;color:var(--sub);margin-top:2px}
+.pr{text-align:right;font-variant-numeric:tabular-nums}
+.pr .p{font-weight:600;font-size:16px}.pr .c{font-size:13px;margin-top:2px}
+.list{margin:6px 16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.list .item:last-child{border-bottom:0}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));z-index:6}
+.btn{border:0;border-radius:12px;font:inherit;font-weight:700;padding:13px;width:100%;color:#fff;background:var(--ac)}
+.btn.gh{background:transparent;color:var(--sub);font-weight:500;padding:8px}
+.btn:active{opacity:.7}
+.back{border:0;background:none;color:var(--ac);font:inherit;padding:0}
+.chart{margin:8px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);margin:8px 16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stats div{background:var(--card);padding:10px 12px;font-size:12px;color:var(--sub)}
+.stats b{display:block;color:var(--tx);font-size:15px;margin-top:2px;font-variant-numeric:tabular-nums}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:8px 16px calc(12px + env(safe-area-inset-bottom,0px));z-index:6}
+.grab{width:36px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.qr{display:flex;align-items:center;gap:10px;justify-content:center}
+.qb{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:20px}
+.qn{min-width:90px;text-align:center;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;font-size:13px;padding:5px 10px;border-radius:99px}
+.est{text-align:center;color:var(--sub);font-size:12px;margin-bottom:8px}
+.two{display:flex;gap:10px}
+.buy{background:var(--up)}.sell{background:var(--dn)}
+.tiny{font-size:9px;line-height:1.35;color:var(--tiny);text-align:center;margin-top:8px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:13px;z-index:20;max-width:90%;text-align:center}
+.end{position:fixed;inset:0;background:var(--bg);z-index:30;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 30px) 22px 40px;max-width:520px;margin:0 auto}
+.end h1{font-size:30px;margin:6px 0 4px;letter-spacing:-.5px}
+.end .em{font-size:56px}
+.end p{line-height:1.7;color:var(--sub)}
+.sm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.sm div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--sub)}
+.sm b{display:block;font-size:16px;color:var(--tx);margin-top:2px}
+.empty{padding:28px 16px;text-align:center;color:var(--sub);font-size:14px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const D=60,CASH0=100000,FEE=.0015;
+const S=[
+["2331","台雞電","半導體",880,1.8],["2454","聯發顆","半導體",1200,2],["NVD","灰偉達","半導體",950,3.2],
+["2317","鴻害精密","電子",105,1.8],["2357","華說電腦","電子",480,2],["2353","巨碁","電子",28,2.2],["3008","大力光","電子",2400,2.5],
+["2603","長容海運","航運",190,3],["2609","陽盟海運","航運",62,3.2],
+["2881","富幫金","金融",82,1.2],["2882","國太金","金融",65,1.2],["2886","肇豐金","金融",38,1],
+["2412","中華店信","傳產",120,.6],["1301","台速塑膠","傳產",55,1.4],["2002","中剛鋼鐵","傳產",24,1.4],["1216","統壹超商","食品",78,1],
+["TSLX","特死啦","電動車",380,3.8],["0051","元大台灣5我","基金",150,1],["0052","穩穩賺債券基金","基金",40,.3],["DOGE","柴犬科技","迷因",3.5,6]
+].map(a=>({c:a[0],n:a[1],s:a[2],p:a[3],v:a[4]/100}));
+const EV=[
+["半導體",.05,"台雞電宣布新製程「奈雞米」量產，法人：吃起來很有科技感"],
+["半導體",-.05,"晶片大廠被爆工程師把良率當成功率在調，客戶一臉問號"],
+["電子",.04,"AI 筆電熱賣，華說電腦宣布鍵盤自帶「懂我」功能"],
+["電子",-.04,"鴻害精密董事長：我們下個月開始生產圓形的方形零件"],
+["航運",.07,"紅海塞車，貨櫃船被迫繞路，船長：我只是想回家吃飯"],
+["航運",-.06,"運價指數崩跌，長容海運：我們的船都在原地划水"],
+["金融",.03,"央行意外暗示降息，金控股東笑稱：存款利息不重要，重要的是我們"],
+["金融",-.035,"某金控員工把客戶資料夾當成便當盒，股價震盪"],
+["傳產",.03,"中華店信推出「訊號好到可以曬衣服」方案"],
+["傳產",-.03,"台速塑膠廠區再冒煙，官方：是在蒸便當"],
+["食品",.04,"統壹超商新推出「第二杯半價的第三杯」，排隊人潮繞地球一圈"],
+["電動車",.09,"特死啦老闆發推：我們要把車開上火星，散戶：買"],
+["電動車",-.08,"特死啦新車自動駕駛撞上自家展示中心，股東會氣氛凝重"],
+["迷因",.2,"柴犬科技老闆深夜發文「汪」，網友瘋狂解讀"],
+["迷因",-.18,"柴犬科技被爆出所謂技術就是一張柴犬照片"],
+["大盤",.035,"外資連續買超，分析師：我不知道為什麼，但我同意"],
+["大盤",-.04,"美股重挫，台股早盤開低，群組裡全是「我早說了」"],
+["大盤",.02,"財政部說：今天天氣不錯，建議看盤心情更好"],
+["大盤",-.025,"算命老師預言：本週水逆，股市也水逆"]
+];
+const TINY=["基金投資有賺有賠，申購前應詳閱公開說明書。","過去之績效不代表未來之表現，也不代表你下一筆會賺。","投資一定有風險，基金不保證最低收益或本金。","本遊戲為虛構內容，若與真實公司雷同，純屬你想太多。","股市有風險，入市需謹慎，下單前請先深呼吸。","手續費 0.15%，不含你的後悔。","本模擬器不構成任何投資建議，小心你的「直覺」。","漲跌幅限制 10%，但不限制你的幻想。"];
+const E=x=>x;
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const fp=n=>n>=100?n.toFixed(1):n.toFixed(2);
+let G;
+function init(){
+ G={day:1,cash:CASH0,pos:{},trades:0,sel:null,tab:"all",q:1,news:[],peak:CASH0,mode:"buy",st:S.map(s=>({...s,prev:s.p,h:[s.p]})),tiny:0,over:false};
+ G.st.forEach(s=>s.p=+(s.p*(1+gauss()*.01)).toFixed(2));G.st.forEach(s=>{s.h=[s.p]});
+ G.news=[["大盤",0,"開盤了！你有十萬元、六十個交易日，以及一個不太可靠的直覺"]];
+}
+const nw=()=>G.cash+G.st.reduce((a,s)=>a+(G.pos[s.c]?G.pos[s.c].q*s.p:0),0);
+const find=c=>G.st.find(s=>s.c===c);
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}
+function next(){
+ const picks=[];const pool=[...EV];
+ for(let i=0;i<2;i++){picks.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
+ G.news=picks.map(e=>[e[0],e[1],e[2]]);
+ G.st.forEach(s=>{
+  s.prev=s.p;
+  let r=gauss()*s.v+.0003;
+  picks.forEach(e=>{
+   const k=e[0]==="大盤"?(s.s==="基金"?1:s.s==="迷因"?.3:.6):(s.s===e[0]?1:0);
+   r+=e[1]*k*(.6+Math.random()*.8);
+  });
+  r=Math.max(-.1,Math.min(.1,r));
+  s.p=Math.max(.5,+(s.p*(1+r)).toFixed(2));s.h.push(s.p);
+ });
+ G.day++;G.peak=Math.max(G.peak,nw());G.q=Math.max(1,G.q);
+ if(G.day>D||nw()<3000)return finish();
+ render();
+}
+function buy(){
+ const s=find(G.sel),max=Math.floor(G.cash/(s.p*(1+FEE)));
+ if(max<1)return toast("現金不足，連一股都買不起");
+ const q=Math.min(G.q,max),cost=q*s.p*(1+FEE);
+ G.cash-=cost;const o=G.pos[s.c]||{q:0,cost:0};o.cost+=cost;o.q+=q;G.pos[s.c]=o;G.trades++;
+ toast("買進 "+q+" 股 "+s.n);render();
+}
+function sell(){
+ const s=find(G.sel),o=G.pos[s.c];if(!o)return toast("你沒有持股，想放空？沒這個功能");
+ const q=Math.min(G.q,o.q),got=q*s.p*(1-FEE-.003),avg=o.cost/o.q;
+ G.cash+=got;o.cost-=avg*q;o.q-=q;if(o.q<=0)delete G.pos[s.c];G.trades++;
+ toast("賣出 "+q+" 股，"+(got>=avg*q?"賺":"賠")+" "+fmt(Math.abs(got-avg*q))+" 元");render();
+}
+function setQ(v){const s=find(G.sel);const mx=G.mode==="buy"?Math.floor(G.cash/(s.p*(1+FEE))):(G.pos[s.c]?G.pos[s.c].q:0);G.q=Math.max(1,Math.min(v,Math.max(1,mx)));render()}
+function openS(c){G.sel=c;G.q=1;G.tiny=Math.floor(Math.random()*TINY.length);render();window.scrollTo(0,0)}
+function chart(s){
+ const h=s.h.slice(-40),W=320,H=130,mn=Math.min(...h),mx=Math.max(...h),rg=mx-mn||1;
+ const pts=h.map((v,i)=>[(i/(Math.max(h.length-1,1)))*W,H-6-((v-mn)/rg)*(H-16)]);
+ const up=h[h.length-1]>=h[0],col=up?"var(--up)":"var(--dn)";
+ const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+ const last=pts[pts.length-1];
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><path d="${d} L${W} ${H} L0 ${H}Z" fill="${col}" opacity=".1"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="${col}"/></svg>`;
+}
+const chg=s=>(s.p-s.prev)/s.prev;
+const cls=x=>x>0.00005?"up":x<-0.00005?"dn":"fl";
+const pc=x=>(x>0?"+":"")+(x*100).toFixed(2)+"%";
+function row(s){
+ const c=chg(s),o=G.pos[s.c];
+ return `<div class="item" onclick="openS('${s.c}')"><div><div class="nm">${s.n}</div><div class="cd">${s.c} · ${s.s}${o?" · 持有 "+o.q+" 股":""}</div></div><div class="pr"><div class="p ${cls(c)}">${fp(s.p)}</div><div class="c ${cls(c)}">${c>0?"▲":c<0?"▼":"－"} ${pc(c)}</div></div></div>`;
+}
+function render(){
+ const A=document.getElementById("app");
+ if(G.over)return;
+ const n=nw(),pl=(n-CASH0)/CASH0;
+ if(!G.sel){
+  const held=G.st.filter(s=>G.pos[s.c]);
+  const list=(G.tab==="all"?G.st:held);
+  A.innerHTML=`<div class="top"><div class="row"><div class="meta">總資產（NT$）</div><div class="meta">第 ${G.day} / ${D} 天</div></div>
+  <div class="nw">${fmt(n)}</div><div class="meta"><span class="${cls(pl)}">${pc(pl)}</span> · 現金 ${fmt(G.cash)}</div></div>
+  <div class="news"><b>今日新聞</b>${G.news.map(e=>`<div>${e[1]>0?"📈":e[1]<0?"📉":"📰"} ${e[2]}</div>`).join("")}</div>
+  <div class="tabs"><button class="tab ${G.tab==="all"?"on":""}" onclick="G.tab='all';render()">行情</button><button class="tab ${G.tab==="held"?"on":""}" onclick="G.tab='held';render()">我的持股 (${held.length})</button></div>
+  ${list.length?`<div class="list">${list.map(row).join("")}</div>`:`<div class="empty">還沒有持股。點一檔股票開始你的韭菜之路。</div>`}
+  <div class="bar"><button class="btn" onclick="next()">${G.day>=D?"最後一天：看結局":"下一個交易日"}</button><button class="btn gh" onclick="if(confirm('現在就結算？'))finish()">提前結算</button></div>`;
+  return;
+ }
+ const s=find(G.sel),c=chg(s),o=G.pos[s.c];
+ const mxB=Math.floor(G.cash/(s.p*(1+FEE))),mxS=o?o.q:0;
+ const hi=Math.max(...s.h),lo=Math.min(...s.h);
+ const est=G.mode==="buy"?`預估支出 ${fmt(G.q*s.p*(1+FEE))} 元`:`預估入帳 ${fmt(G.q*s.p*(1-FEE-.003))} 元`;
+ const avg=o?o.cost/o.q:0;
+ A.innerHTML=`<div class="top"><div class="row"><button class="back" onclick="G.sel=null;render()">‹ 返回</button><div class="meta">第 ${G.day} / ${D} 天</div></div>
+ <div style="margin-top:6px;font-size:20px;font-weight:700">${s.n} <span class="cd" style="font-weight:400">${s.c}</span></div>
+ <div class="nw ${cls(c)}">${fp(s.p)}</div><div class="meta ${cls(c)}">${c>0?"▲":c<0?"▼":"－"} ${pc(c)}　<span class="fl">${s.s}</span></div></div>
+ <div class="chart">${chart(s)}</div>
+ <div class="stats"><div>期間最高<b>${fp(hi)}</b></div><div>期間最低<b>${fp(lo)}</b></div>
+ <div>持有股數<b>${o?o.q:0}</b></div><div>${o?"均價 / 損益":"可買上限"}<b>${o?fp(avg)+" / "+`<span class="${cls(s.p-avg)}">${pc((s.p-avg)/avg)}</span>`:mxB+" 股"}</b></div></div>
+ <div class="sheet"><div class="grab"></div>
+ <div class="two" style="margin-bottom:8px"><button class="chip" style="flex:1;${G.mode==="buy"?"background:var(--up);color:#fff;border-color:var(--up)":""}" onclick="G.mode='buy';setQ(G.q)">買進</button><button class="chip" style="flex:1;${G.mode==="sell"?"background:var(--dn);color:#fff;border-color:var(--dn)":""}" onclick="G.mode='sell';setQ(G.q)">賣出</button></div>
+ <div class="qr"><button class="qb" onclick="setQ(G.q-10)">−</button><div class="qn">${G.q}</div><button class="qb" onclick="setQ(G.q+10)">＋</button></div>
+ <div class="chips"><button class="chip" onclick="setQ(1)">1</button><button class="chip" onclick="setQ(10)">10</button><button class="chip" onclick="setQ(100)">100</button><button class="chip" onclick="setQ(${Math.max(1,G.mode==="buy"?mxB:mxS)})">${G.mode==="buy"?"梭哈":"全部"}</button></div>
+ <div class="est">${est}</div>
+ <button class="btn ${G.mode==="buy"?"buy":"sell"}" onclick="${G.mode==="buy"?"buy()":"sell()"}">${G.mode==="buy"?"確認買進":"確認賣出"}</button>
+ <button class="btn gh" onclick="next()">跳到下一個交易日</button>
+ <div class="tiny">${TINY[G.tiny]}<br>${TINY[(G.tiny+3)%TINY.length]}</div></div>`;
+}
+const ENDS=[
+ [n=>n<3000,"💀","歸零仔","你的帳戶比你的耐心先歸零。券商打電話來關心，你說：「我只是在繳學費。」"],
+ [(n,g)=>g.trades===0,"🧘","佛系玩家","六十天一股都沒買。你說這叫風險控管，通膨說：謝謝你的捐款。"],
+ [(n,g)=>g.peak>=300000&&n<g.peak*.5,"🎢","雲霄飛車乘客","你曾經站在山頂，然後搭著滑梯下山。朋友問你還好嗎，你說：「我只是還沒賣。」"],
+ [n=>n<50000,"🥬","韭菜之王","資產腰斬。你割了自己，還順便幫別人磨了刀。下次記得別把新聞當明牌。"],
+ [n=>n<95000,"🌱","被割的韭菜","小賠出場。你學到了寶貴的一課：上課要錢，下課也要錢。"],
+ [n=>n<110000,"🏦","定存也比你強","差不多回到原點。你花了兩個月的情緒，換來銀行一個月的利息。"],
+ [n=>n<200000,"📈","小有所成","穩穩賺了一筆。你開始在家族群組發「我早就說了」，並被禁言。"],
+ [n=>n<500000,"🚀","股市達人","資產翻倍！你在聚會上被問明牌，卻只能說：「基金投資有賺有賠。」"],
+ [()=>true,"👑","股神降臨","你賺到了天文數字。巴菲特寄來一張卡片：「請問你還缺合夥人嗎？」（本結局純屬虛構）"]
+];
+function finish(){
+ G.over=true;const n=nw(),pl=(n-CASH0)/CASH0;
+ const e=ENDS.find(x=>x[0](n,G));
+ const d=document.createElement("div");d.className="end";
+ d.innerHTML=`<div class="em">${e[1]}</div><div class="meta">結局</div><h1>${e[2]}</h1><p>${e[3]}</p>
+ <div class="sm"><div>最終資產<b>${fmt(n)}</b></div><div>報酬率<b class="${cls(pl)}">${pc(pl)}</b></div><div>歷史最高<b>${fmt(G.peak)}</b></div><div>交易次數<b>${G.trades}</b></div></div>
+ <button class="btn" onclick="this.parentNode.remove();init();render()">再來一局</button>
+ <div class="tiny">基金投資有賺有賠，申購前應詳閱公開說明書。本遊戲純屬虛構。</div>`;
+ document.body.appendChild(d);
+}
+init();render();
+</script>
+</body>
+</html>
